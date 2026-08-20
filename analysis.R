@@ -22,6 +22,7 @@ data_file <- if (file.exists("creditcard.csv.gz")) {
 df <- read.csv(data_file)
 str(df)
 df$Class <- factor(df$Class, levels = c(0, 1), labels = c("NotFraud", "Fraud"))
+df$Time <- NULL
 table(df$Class)
 
 set.seed(42)
@@ -35,6 +36,13 @@ train_x <- train[, x_cols]
 test_x <- test[, x_cols]
 train_y <- train$Class
 test_y <- test$Class
+
+amount_mean <- mean(train$Amount)
+amount_sd <- sd(train$Amount)
+train$Amount <- (train$Amount - amount_mean) / amount_sd
+test$Amount <- (test$Amount - amount_mean) / amount_sd
+train_x <- train[, x_cols]
+test_x <- test[, x_cols]
 
 acc <- function(pred, truth) mean(pred == truth)
 

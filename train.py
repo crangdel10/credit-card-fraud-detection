@@ -87,7 +87,6 @@ def load_xy() -> tuple[pd.DataFrame, pd.Series]:
     print(df["Class"].value_counts())
     print("Nulls:", int(df.isna().sum().sum()), "duplicates:", int(df.duplicated().sum()))
     df = df.copy()
-    df["Amount"] = StandardScaler().fit_transform(df[["Amount"]])
     df.drop(columns=["Time"], inplace=True)
     x = df.drop(columns=["Class"])
     y = df["Class"]
@@ -158,6 +157,11 @@ def main() -> None:
     x_train, x_test, y_train, y_test = train_test_split(
         x, y, test_size=0.3, stratify=y, random_state=42
     )
+    scaler = StandardScaler()
+    x_train = x_train.copy()
+    x_test = x_test.copy()
+    x_train["Amount"] = scaler.fit_transform(x_train[["Amount"]]).ravel()
+    x_test["Amount"] = scaler.transform(x_test[["Amount"]]).ravel()
     # LinearSVC stands in for Weka SVM on the full set (RBF SVC is too slow on 200k rows).
     models = [
         ("KNN (k=3)", KNeighborsClassifier(n_neighbors=3), True),
