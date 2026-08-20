@@ -27,20 +27,62 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.svm import LinearSVC
 
 ROOT = Path(__file__).resolve().parent
-DATA = ROOT / "creditcard.csv"
+DATA_GZ = ROOT / "creditcard.csv.gz"
+DATA_CSV = ROOT / "creditcard.csv"
+DATA_DIR = ROOT / "data"
+RELEASE = (
+    "https://github.com/crangdel10/credit-card-fraud-detection/"
+    "releases/download/kaggle-data"
+)
+PART_NAMES = [
+    "creditcard.csv.gz.part00",
+    "creditcard.csv.gz.part01",
+    "creditcard.csv.gz.part02",
+]
 RESULTS = ROOT / "results"
 RESULTS.mkdir(exist_ok=True)
 
 sns.set_style("whitegrid")
 
 
+def download_parts() -> list[Path]:
+    DATA_DIR.mkdir(exist_ok=True)
+    import urllib.request
+
+    paths = []
+    for name in PART_NAMES:
+        dest = DATA_DIR / name
+        if not dest.exists() or dest.stat().st_size == 0:
+            url = f"{RELEASE}/{name}"
+            print(f"Downloading {url}")
+            urllib.request.urlretrieve(url, dest)
+        paths.append(dest)
+    return paths
+
+
+def ensure_gzip() -> Path:
+    if DATA_GZ.exists():
+        return DATA_GZ
+    parts = sorted(DATA_DIR.glob("creditcard.csv.gz.part*"))
+    if len(parts) < 3:
+        parts = download_parts()
+    with DATA_GZ.open("wb") as out:
+        for part in parts:
+            out.write(part.read_bytes())
+    return DATA_GZ
+
+
 def load_xy() -> tuple[pd.DataFrame, pd.Series]:
-    if not DATA.exists():
-        raise SystemExit(
-            "Missing creditcard.csv. See data/README.md "
-            "(Kaggle mlg-ulb/creditcardfraud)."
-        )
-    df = pd.read_csv(DATA)
+    if DATA_CSV.exists():
+        df = pd.read_csv(DATA_CSV)
+    else:
+        try:
+            df = pd.read_csv(ensure_gzip())
+        except FileNotFoundError:
+            raise SystemExit(
+                "Missing dataset. Expected data/creditcard.csv.gz.part* "
+                "or creditcard.csv.gz / creditcard.csv. See data/README.md."
+            )
     print(df.head())
     print(df["Class"].value_counts())
     print("Nulls:", int(df.isna().sum().sum()), "duplicates:", int(df.duplicated().sum()))

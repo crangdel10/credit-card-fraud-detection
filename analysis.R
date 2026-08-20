@@ -1,9 +1,25 @@
 # Credit card fraud detection in R (KNN k=3/7, Naive Bayes, logistic regression)
 # SVM in the report was built in Weka only.
-# Requires: creditcard.csv in the working directory
-# install.packages(c("class", "e1071", "caret"))
+# Requires: data/creditcard.csv.gz.part* (joined below), creditcard.csv.gz, or creditcard.csv
+# install.packages(c("class", "e1071"))
 
-df <- read.csv("creditcard.csv")
+if (!file.exists("creditcard.csv.gz") && !file.exists("creditcard.csv")) {
+  parts <- list.files("data", pattern = "^creditcard\\.csv\\.gz\\.part", full.names = TRUE)
+  parts <- sort(parts)
+  if (length(parts) == 0) stop("Missing dataset parts in data/")
+  con <- file("creditcard.csv.gz", "wb")
+  for (p in parts) {
+    writeBin(readBin(p, what = "raw", n = file.info(p)$size), con)
+  }
+  close(con)
+}
+
+data_file <- if (file.exists("creditcard.csv.gz")) {
+  gzfile("creditcard.csv.gz")
+} else {
+  "creditcard.csv"
+}
+df <- read.csv(data_file)
 str(df)
 df$Class <- factor(df$Class, levels = c(0, 1), labels = c("NotFraud", "Fraud"))
 table(df$Class)

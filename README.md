@@ -22,9 +22,9 @@ Reported accuracies (Weka/R averages in the PDF):
 - `Credit Card Fraud Detection.ipynb` — original notebook
 - `train.py` — same four families in Python (sklearn)
 - `analysis.R` — KNN, Naive Bayes, logistic regression (SVM was Weka-only in the report)
-- `data/README.md` — how to get `creditcard.csv`
+- `data/README.md` — dataset notes
 
-The CSV is **not** in git (~150 MB, over GitHub’s limit). Copy it from `Desktop\Mini Project\creditcard.csv` or download from [Kaggle](https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud).
+The full Kaggle CSV is on the repo **Releases** page (`kaggle-data`), not in git. `train.py` downloads it on first run.
 
 ## Run
 
@@ -32,6 +32,5 @@ The CSV is **not** in git (~150 MB, over GitHub’s limit). Copy it from `Deskto
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
-# put creditcard.csv in this folder
 python train.py
 ```
