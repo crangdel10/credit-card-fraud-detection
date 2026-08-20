@@ -1,0 +1,12 @@
+__pycache__/
+.venv/
+venv/
+.env
+.ipynb_checkpoints/
+*.pkl
+creditcard.csv
+creditcardfraud.zip
+.DS_Store
+Thumbs.db
+results/*.png
+!results/.gitkeep
